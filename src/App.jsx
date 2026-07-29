@@ -29,6 +29,8 @@ import CallAutomation from './pages/CallAutomation' // [CALL AUTOMATION]
 import Leads from './pages/Leads'
 import LandingContent from './pages/LandingContent'
 import PaymentHistory from './pages/PaymentHistory'
+import PaymentSuccess from './pages/PaymentSuccess'
+import PaymentFailure from './pages/PaymentFailure'
 import LegalPage from './pages/LegalPage'
 import LegalPages from './pages/LegalPages'
 
@@ -115,6 +117,8 @@ function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/privacy-policy" element={<LegalPage slug="privacy-policy" />} />
           <Route path="/terms-of-service" element={<LegalPage slug="terms-of-service" />} />
+          <Route path="/payment/success" element={<PaymentSuccess />} />
+          <Route path="/payment/failure" element={<PaymentFailure />} />
           <Route
             path="/login"
             element={
