@@ -21,6 +21,7 @@ export interface PayUFormData {
   phone: string
   surl: string
   furl: string
+  curl: string
   hash: string
   udf1: string
   udf2: string
@@ -42,16 +43,18 @@ export interface InitiatePaymentRequest {
     calls?: string
     sms?: string
   }
+  planId?: string  // RechargePlan ID from /api/recharge-plans
   notes?: string
 }
 
 export interface PaymentStatusResponse {
   txnId: string
-  status: 'created' | 'pending' | 'completed' | 'failed' | 'refunded'
+  status: 'created' | 'pending' | 'completed' | 'failed' | 'refunded' | 'cancelled'
   amount: number
   rechargeId: string
   paidAt?: string
   failedAt?: string
+  cancelledAt?: string
 }
 
 // ============ BBPS Plan Types ============
@@ -124,6 +127,16 @@ export const payuApi = {
     txnid: string
   ): Promise<{ success: boolean; data: PaymentStatusResponse }> => {
     const response = await api.get(`/payu/status/${txnid}`)
+    return response.data
+  },
+
+  /**
+   * Check payment status by recharge ID
+   */
+  getPaymentStatusByRecharge: async (
+    rechargeId: string
+  ): Promise<{ success: boolean; data: PaymentStatusResponse & { paymentId: string } }> => {
+    const response = await api.get(`/payu/status/by-recharge/${rechargeId}`)
     return response.data
   },
 }

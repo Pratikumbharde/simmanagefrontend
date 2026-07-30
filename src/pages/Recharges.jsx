@@ -334,6 +334,7 @@ function RechargeModal({ isOpen, onClose, onSave, sims, editRecharge, onPreviewR
             calls: formData.plan.calls || '',
             sms: formData.plan.sms || '',
           } : undefined,
+          planId: selectedPlanId || undefined,
           notes: formData.notes || undefined,
         })
 
@@ -343,7 +344,7 @@ function RechargeModal({ isOpen, onClose, onSave, sims, editRecharge, onPreviewR
         const form = document.createElement('form')
         form.method = 'POST'
         form.action = payuData.payuUrl
-        const fields = ['key', 'txnid', 'amount', 'productinfo', 'firstname', 'email', 'phone', 'surl', 'furl', 'hash', 'udf1', 'udf2', 'udf3', 'udf4', 'udf5']
+        const fields = ['key', 'txnid', 'amount', 'productinfo', 'firstname', 'email', 'phone', 'surl', 'furl', 'curl', 'hash', 'udf1', 'udf2', 'udf3', 'udf4', 'udf5']
         fields.forEach(field => {
           if (payuData[field] !== undefined && payuData[field] !== null) {
             const input = document.createElement('input')

@@ -15,6 +15,7 @@ import {
   FiPhone,
   FiPhoneOutgoing,
   FiPhoneIncoming,
+  FiPhoneOff,
   FiPlay,
   FiPause,
   FiSave,
@@ -526,6 +527,10 @@ export default function CallAutomation() {
   const [attemptsStatusFilter, setAttemptsStatusFilter] = useState('')
   const [attemptsSearch, setAttemptsSearch] = useState('')
 
+  // Connection Status state
+  const [connectionStatus, setConnectionStatus] = useState(null)
+  const [connectionStatusLoading, setConnectionStatusLoading] = useState(false)
+
   // Compute available targets (not yet in mappings)
   const usedTargetIds = targetCallerMappings.map(m => m.targetSimId)
   const availableTargets = potentialTargets.filter(t => !usedTargetIds.includes(t._id))
@@ -536,6 +541,7 @@ export default function CallAutomation() {
 
   useEffect(() => {
     fetchCallAttempts()
+    fetchConnectionStatus()
   }, [attemptsPage])
 
   useEffect(() => {
@@ -708,6 +714,18 @@ export default function CallAutomation() {
       console.error('Failed to fetch call attempts:', err)
     } finally {
       setAttemptsLoading(false)
+    }
+  }
+
+  const fetchConnectionStatus = async () => {
+    try {
+      setConnectionStatusLoading(true)
+      const response = await api.get('/call-automation/connection-status')
+      setConnectionStatus(response.data.data || null)
+    } catch (err) {
+      console.error('Failed to fetch connection status:', err)
+    } finally {
+      setConnectionStatusLoading(false)
     }
   }
 
@@ -1746,6 +1764,182 @@ export default function CallAutomation() {
         </CardBody>
       </Card>
 
+      {/* Connection Status Summary */}
+      <Card style={{ marginTop: '24px' }}>
+        <CardBody>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+            <div>
+              <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '4px' }}>
+                Connection Status
+              </h3>
+              <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>
+                Current connection status of each target SIM based on the latest call attempt
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              icon={FiRefreshCw}
+              onClick={fetchConnectionStatus}
+              loading={connectionStatusLoading}
+            >
+              Refresh
+            </Button>
+          </div>
+
+          {connectionStatusLoading && !connectionStatus ? (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '32px' }}>
+              <Spinner size="md" />
+            </div>
+          ) : connectionStatus && connectionStatus.targets && connectionStatus.targets.length > 0 ? (
+            <>
+              {/* Summary badges */}
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' }}>
+                <div style={{
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  backgroundColor: '#dcfce7',
+                  border: '1px solid #86efac',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}>
+                  <FiPhone style={{ color: '#16a34a' }} />
+                  <span style={{ fontWeight: '600', fontSize: '14px', color: '#166534' }}>
+                    {connectionStatus.summary.connected} Connected
+                  </span>
+                </div>
+                <div style={{
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  backgroundColor: '#fee2e2',
+                  border: '1px solid #fecaca',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}>
+                  <FiPhoneOff style={{ color: '#dc2626' }} />
+                  <span style={{ fontWeight: '600', fontSize: '14px', color: '#991b1b' }}>
+                    {connectionStatus.summary.notConnected} Not Connected
+                  </span>
+                </div>
+                {connectionStatus.summary.neverCalled > 0 && (
+                  <div style={{
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    backgroundColor: '#f3f4f6',
+                    border: '1px solid #d1d5db',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}>
+                    <FiSmartphone style={{ color: '#6b7280' }} />
+                    <span style={{ fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+                      {connectionStatus.summary.neverCalled} Never Called
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Target status cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
+                {connectionStatus.targets.map((target) => {
+                  const isConnected = target.connectionStatus === 'connected'
+                  const isNeverCalled = target.connectionStatus === 'never_called'
+                  const statusColors = {
+                    connected: { bg: '#dcfce7', border: '#86efac', text: '#166534', icon: '#16a34a' },
+                    not_connected: { bg: '#fee2e2', border: '#fecaca', text: '#991b1b', icon: '#dc2626' },
+                    never_called: { bg: '#f3f4f6', border: '#d1d5db', text: '#374151', icon: '#6b7280' },
+                  }
+                  const detailedStatusLabels = {
+                    connected: 'Connected',
+                    rejected: 'Rejected',
+                    switched_off: 'Switched Off',
+                    unreachable: 'Unreachable',
+                    max_retries_exceeded: 'Max Retries Exceeded',
+                    unknown: 'Unknown',
+                  }
+                  const colors = statusColors[target.connectionStatus] || statusColors.never_called
+
+                  return (
+                    <div key={target.targetSimNumber || target.targetSimId} style={{
+                      padding: '12px 16px',
+                      borderRadius: '8px',
+                      border: `1px solid ${colors.border}`,
+                      backgroundColor: colors.bg,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                    }}>
+                      <div style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        backgroundColor: isConnected ? '#16a34a' : isNeverCalled ? '#9ca3af' : '#dc2626',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}>
+                        {isConnected ? (
+                          <FiPhone style={{ color: '#fff', width: '18px', height: '18px' }} />
+                        ) : (
+                          <FiPhoneOff style={{ color: '#fff', width: '18px', height: '18px' }} />
+                        )}
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: '600', fontSize: '14px', color: colors.text }}>
+                          {target.targetSimNumber || 'Unknown'}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>
+                          {isNeverCalled ? (
+                            'No call attempts yet'
+                          ) : (
+                            <>
+                              <span style={{
+                                fontWeight: '500',
+                                color: isConnected ? '#16a34a' : '#dc2626',
+                              }}>
+                                {isConnected ? 'Connected' : 'Not Connected'}
+                              </span>
+                              {' — '}
+                              {detailedStatusLabels[target.detailedStatus] || target.detailedStatus}
+                            </>
+                          )}
+                        </div>
+                        {!isNeverCalled && target.lastAttemptAt && (
+                          <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '2px' }}>
+                            Last call: {new Date(target.lastAttemptAt).toLocaleString()}
+                            {target.retryAttempt > 0 && ` • Retry #${target.retryAttempt}`}
+                          </div>
+                        )}
+                        {target.callerSimNumbers && target.callerSimNumbers.length > 0 && target.callerSimNumbers[0] && (
+                          <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '1px' }}>
+                            Called by: {target.callerSimNumbers.filter(n => n).join(', ')}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '32px 24px' }}>
+              <FiActivity style={{ width: '48px', height: '48px', color: '#d1d5db', margin: '0 auto 16px' }} />
+              <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px' }}>
+                {connectionStatus && connectionStatus.targets && connectionStatus.targets.length === 0
+                  ? 'No target SIMs configured yet'
+                  : 'No connection status data available'}
+              </p>
+              <p style={{ fontSize: '13px', color: '#9ca3af' }}>
+                Connection status will appear here after automated calls are made
+              </p>
+            </div>
+          )}
+        </CardBody>
+      </Card>
+
       {/* Call Attempt History */}
       <Card style={{ marginTop: '24px' }}>
         <CardBody>
@@ -1786,6 +1980,7 @@ export default function CallAutomation() {
             >
               <option value="">All Statuses</option>
               <option value="connected">✓ Connected</option>
+              <option value="not_connected">✕ Not Connected (rejected, switched off, unreachable)</option>
               <option value="rejected">✕ Rejected</option>
               <option value="switched_off">⊘ Switched Off</option>
               <option value="unreachable">? Unreachable</option>
@@ -1852,7 +2047,9 @@ export default function CallAutomation() {
                     <tr style={{ borderBottom: '2px solid #e5e7eb' }}>
                       <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>Caller SIM</th>
                       <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>Target SIM</th>
-                      <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>Status</th>
+                      <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>Connection</th>
+                      <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>Detailed Status</th>
+                      <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>Retry</th>
                       <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>Duration</th>
                       <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>Attempted At</th>
                     </tr>
@@ -1868,6 +2065,7 @@ export default function CallAutomation() {
                         unknown: { label: 'Unknown', bg: '#f3f4f6', color: '#6b7280', icon: '—' },
                       }
                       const status = statusConfig[attempt.status] || statusConfig.unknown
+                      const isConnected = attempt.status === 'connected'
                       return (
                         <tr key={attempt._id} style={{ borderBottom: '1px solid #f3f4f6' }}>
                           <td style={{ padding: '10px 12px', color: '#111827', fontWeight: '500' }}>
@@ -1875,6 +2073,21 @@ export default function CallAutomation() {
                           </td>
                           <td style={{ padding: '10px 12px', color: '#111827', fontWeight: '500' }}>
                             {attempt.targetSimNumber || '—'}
+                          </td>
+                          <td style={{ padding: '10px 12px' }}>
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              padding: '2px 10px',
+                              borderRadius: '12px',
+                              backgroundColor: isConnected ? '#dcfce7' : '#fee2e2',
+                              color: isConnected ? '#166534' : '#991b1b',
+                            }}>
+                              {isConnected ? '✓ Connected' : '✕ Not Connected'}
+                            </span>
                           </td>
                           <td style={{ padding: '10px 12px' }}>
                             <span style={{
@@ -1891,6 +2104,9 @@ export default function CallAutomation() {
                               <span>{status.icon}</span>
                               {status.label}
                             </span>
+                          </td>
+                          <td style={{ padding: '10px 12px', color: '#6b7280', fontSize: '12px' }}>
+                            {attempt.retryAttempt > 0 ? `#${attempt.retryAttempt}` : '—'}
                           </td>
                           <td style={{ padding: '10px 12px', color: '#6b7280' }}>
                             {attempt.callDuration ? `${attempt.callDuration}s` : '—'}

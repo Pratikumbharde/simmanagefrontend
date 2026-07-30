@@ -17,7 +17,9 @@ export default function PaymentFailure() {
   const [paymentStatus, setPaymentStatus] = useState(null);
 
   const txnid = searchParams.get('txnid') || '';
+  const status = searchParams.get('status') || '';
   const errorMsg = searchParams.get('error') || 'Payment failed';
+  const isCancelled = status === 'cancelled';
 
   useEffect(() => {
     if (!txnid) {
@@ -58,10 +60,14 @@ export default function PaymentFailure() {
         width: '100%',
         textAlign: 'center',
       }}>
-        <FiXCircle style={{ fontSize: '64px', color: '#ef4444' }} />
-        <h2 style={{ marginTop: '16px', color: '#991b1b' }}>Payment Failed</h2>
+        <FiXCircle style={{ fontSize: '64px', color: isCancelled ? '#f59e0b' : '#ef4444' }} />
+        <h2 style={{ marginTop: '16px', color: isCancelled ? '#92400e' : '#991b1b' }}>
+          {isCancelled ? 'Payment Cancelled' : 'Payment Failed'}
+        </h2>
         <p style={{ color: '#6b7280', marginTop: '8px' }}>
-          Your payment could not be processed. Please try again.
+          {isCancelled
+            ? 'You cancelled the payment. No amount was charged.'
+            : 'Your payment could not be processed. Please try again.'}
         </p>
 
         <div style={{
@@ -137,7 +143,9 @@ export default function PaymentFailure() {
         </div>
 
         <p style={{ color: '#9ca3af', fontSize: '12px', marginTop: '16px' }}>
-          If the amount was debited, it will be refunded within 5-7 business days.
+          {isCancelled
+            ? 'You can try again anytime.'
+            : 'If the amount was debited, it will be refunded within 5-7 business days.'}
         </p>
       </div>
     </div>
