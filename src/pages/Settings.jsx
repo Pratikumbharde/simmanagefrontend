@@ -1467,12 +1467,22 @@ export default function Settings() {
     setShowScheduleModal(true)
   }
 
+  const [testReportSending, setTestReportSending] = useState(false)
+
   const handleSendTestReport = async () => {
     try {
-      await api.post('/report-schedules/test')
+      setTestReportSending(true)
+      console.log('[Test Report] Sending test report request...')
+      const response = await api.post('/report-schedules/test')
+      console.log('[Test Report] Response:', response.data)
       toast.success('Test report sent to your email')
     } catch (error) {
-      showErrorToast(error, 'Failed to send test report')
+      console.error('[Test Report] Error:', error)
+      console.error('[Test Report] Error response:', error.response?.data)
+      const errorMsg = error.response?.data?.message || error.response?.data?.error || error.message || 'Unknown error'
+      showErrorToast(error, `Failed to send test report: ${errorMsg}`)
+    } finally {
+      setTestReportSending(false)
     }
   }
 
@@ -2491,6 +2501,15 @@ export default function Settings() {
                   <p style={{ fontSize: '13px', color: '#6b7280', marginTop: '4px' }}>Configure automated report delivery to your email recipients</p>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
+                  <Button
+                    type="button"
+                    onClick={handleSendTestReport}
+                    icon={FiSend}
+                    loading={testReportSending}
+                    style={{ backgroundColor: '#057a55', color: '#fff' }}
+                  >
+                    {testReportSending ? 'Sending...' : 'Send Test Report'}
+                  </Button>
                   <Button
                     type="button"
                     onClick={handleAddSchedule}
