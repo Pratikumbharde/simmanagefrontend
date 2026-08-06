@@ -15,6 +15,9 @@ import {
   FiSmartphone,
   FiActivity,
   FiBarChart2,
+  FiCamera,
+  FiWifi,
+  FiServer,
 } from 'react-icons/fi'
 import { FaBuilding } from 'react-icons/fa';
 import { Link } from 'react-router-dom'
@@ -31,6 +34,7 @@ import {
   Grid,
 } from '../components/ui'
 import { formatDate } from '../utils/dateFormat'
+import { cctvDashboardApi } from '../api/cctv.api'
 
 const COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#06b6d4']
 
@@ -38,6 +42,7 @@ export default function SuperAdminDashboard() {
   const { user, api } = useAuth()
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState(null)
+  const [cctvStats, setCctvStats] = useState(null)
 
   useEffect(() => {
     fetchDashboardData()
@@ -48,6 +53,14 @@ export default function SuperAdminDashboard() {
       setLoading(true)
       const response = await api.get('/dashboard/admin/overview')
       setData(response.data.data)
+
+      // Fetch CCTV stats
+      try {
+        const cctvRes = await cctvDashboardApi.getStats()
+        setCctvStats(cctvRes.data?.data)
+      } catch (e) {
+        // CCTV stats are optional
+      }
     } catch (error) {
       console.error('Error fetching dashboard data:', error)
       toast.error('Failed to load dashboard data')
@@ -251,6 +264,47 @@ export default function SuperAdminDashboard() {
           />
         ))}
       </Grid>
+
+      {/* CCTV Monitoring Stats (Super Admin) */}
+      {cctvStats && (
+        <Card style={{ marginBottom: '24px' }}>
+          <CardBody>
+            <h3 style={{ fontSize: '16px', fontWeight: '600', color: '#111827', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FiCamera style={{ color: '#2563eb' }} />
+              Platform CCTV Overview
+            </h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px' }}>
+              <div style={{ padding: '16px', background: '#eff6ff', borderRadius: '8px', textAlign: 'center' }}>
+                <FiCamera style={{ width: '20px', height: '20px', color: '#2563eb', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{cctvStats.cameras?.total || 0}</p>
+                <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>Total Cameras</p>
+              </div>
+              <div style={{ padding: '16px', background: '#dcfce7', borderRadius: '8px', textAlign: 'center' }}>
+                <FiWifi style={{ width: '20px', height: '20px', color: '#16a34a', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{cctvStats.cameras?.online || 0}</p>
+                <p style={{ fontSize: '12px', color: '#16a34a', margin: 0 }}>Online</p>
+              </div>
+              <div style={{ padding: '16px', background: '#fef2f2', borderRadius: '8px', textAlign: 'center' }}>
+                <FiCamera style={{ width: '20px', height: '20px', color: '#dc2626', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{cctvStats.cameras?.offline || 0}</p>
+                <p style={{ fontSize: '12px', color: '#dc2626', margin: 0 }}>Offline</p>
+              </div>
+              <div style={{ padding: '16px', background: '#f5f3ff', borderRadius: '8px', textAlign: 'center' }}>
+                <FiServer style={{ width: '20px', height: '20px', color: '#7c3aed', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{cctvStats.agents?.total || 0}</p>
+                <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>Total Agents</p>
+              </div>
+              {cctvStats.alerts?.active > 0 && (
+                <div style={{ padding: '16px', background: '#fef2f2', borderRadius: '8px', textAlign: 'center' }}>
+                  <FiAlertCircle style={{ width: '20px', height: '20px', color: '#dc2626', marginBottom: '4px' }} />
+                  <p style={{ fontSize: '24px', fontWeight: '600', color: '#dc2626', margin: 0 }}>{cctvStats.alerts.active}</p>
+                  <p style={{ fontSize: '12px', color: '#dc2626', margin: 0 }}>Active Alerts</p>
+                </div>
+              )}
+            </div>
+          </CardBody>
+        </Card>
+      )}
 
       {/* Revenue & Subscription Stats */}
       <Grid cols={3} gap={16} style={{ marginBottom: '24px' }}>

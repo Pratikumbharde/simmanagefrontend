@@ -34,7 +34,7 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
     name: '',
     description: '',
     price: { monthly: '', yearly: '' },
-    limits: { maxSims: 10, maxUsers: 5, maxRecharges: 100 },
+    limits: { maxSims: 10, maxUsers: 5, maxRecharges: 100, maxCameras: 5, maxSnapshotDays: 30 },
     features: {
       callLogSync: false,
       whatsappStatus: false,
@@ -42,6 +42,7 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
       wifiMonitor: false,
       callAutomation: false,
       smsLogs: false,
+      cctvMonitoring: false,
       emailNotifications: true,
       smsNotifications: false,
       advancedReports: false,
@@ -59,27 +60,30 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
         name: plan.name || '',
         description: plan.description || '',
         price: {
-          monthly: plan.price?.monthly || '',
-          yearly: plan.price?.yearly || '',
+          monthly: plan.price?.monthly ?? '',
+          yearly: plan.price?.yearly ?? '',
         },
         limits: {
-          maxSims: plan.limits?.maxSims || 10,
-          maxUsers: plan.limits?.maxUsers || 5,
-          maxRecharges: plan.limits?.maxRecharges || 100,
+          maxSims: plan.limits?.maxSims ?? 10,
+          maxUsers: plan.limits?.maxUsers ?? 5,
+          maxRecharges: plan.limits?.maxRecharges ?? 100,
+          maxCameras: plan.limits?.maxCameras ?? 5,
+          maxSnapshotDays: plan.limits?.maxSnapshotDays ?? 30,
         },
         features: {
-          callLogSync: plan.features?.callLogSync || false,
-          whatsappStatus: plan.features?.whatsappStatus || false,
-          telegramStatus: plan.features?.telegramStatus || false,
-          wifiMonitor: plan.features?.wifiMonitor || false,
-          callAutomation: plan.features?.callAutomation || false,
-          smsLogs: plan.features?.smsLogs || false,
+          callLogSync: plan.features?.callLogSync ?? false,
+          whatsappStatus: plan.features?.whatsappStatus ?? false,
+          telegramStatus: plan.features?.telegramStatus ?? false,
+          wifiMonitor: plan.features?.wifiMonitor ?? false,
+          callAutomation: plan.features?.callAutomation ?? false,
+          smsLogs: plan.features?.smsLogs ?? false,
+          cctvMonitoring: plan.features?.cctvMonitoring ?? false,
           emailNotifications: plan.features?.emailNotifications ?? true,
-          smsNotifications: plan.features?.smsNotifications || false,
-          advancedReports: plan.features?.advancedReports || false,
+          smsNotifications: plan.features?.smsNotifications ?? false,
+          advancedReports: plan.features?.advancedReports ?? false,
           excelExport: plan.features?.excelExport ?? true,
-          apiAccess: plan.features?.apiAccess || false,
-          prioritySupport: plan.features?.prioritySupport || false,
+          apiAccess: plan.features?.apiAccess ?? false,
+          prioritySupport: plan.features?.prioritySupport ?? false,
         },
         planType: plan.planType || 'paid',
         isPopular: plan.isPopular || false,
@@ -89,7 +93,7 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
         name: '',
         description: '',
         price: { monthly: '', yearly: '' },
-        limits: { maxSims: 10, maxUsers: 5, maxRecharges: 100 },
+        limits: { maxSims: 10, maxUsers: 5, maxRecharges: 100, maxCameras: 5, maxSnapshotDays: 30 },
         features: {
           callLogSync: false,
           whatsappStatus: false,
@@ -97,6 +101,7 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
           wifiMonitor: false,
           callAutomation: false,
           smsLogs: false,
+          cctvMonitoring: false,
           emailNotifications: true,
           smsNotifications: false,
           advancedReports: false,
@@ -144,6 +149,14 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
     if (name === 'limits.maxRecharges') {
       if (!value && value !== 0) return 'Max Recharges is required'
       if (value < -1) return 'Must be -1 (Unlimited), or a positive number'
+    }
+    if (name === 'limits.maxCameras') {
+      if (!value && value !== 0) return 'Max Cameras is required'
+      if (value < -1) return 'Must be -1 (Unlimited), or a positive number'
+    }
+    if (name === 'limits.maxSnapshotDays') {
+      if (!value && value !== 0) return 'Max Snapshot Days is required'
+      if (value < 1) return 'Must be at least 1 day'
     }
     return ''
   }
@@ -248,6 +261,8 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
     if (limits.maxSims < -1) newErrors['limits.maxSims'] = 'Must be -1 (Unlimited), or a positive number'
     if (limits.maxUsers < -1) newErrors['limits.maxUsers'] = 'Must be -1 (Unlimited), or a positive number'
     if (limits.maxRecharges < -1) newErrors['limits.maxRecharges'] = 'Must be -1 (Unlimited), or a positive number'
+    if (limits.maxCameras < -1) newErrors['limits.maxCameras'] = 'Must be -1 (Unlimited), or a positive number'
+    if (limits.maxSnapshotDays < 1) newErrors['limits.maxSnapshotDays'] = 'Must be at least 1 day'
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
@@ -540,6 +555,62 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
             </div>
           </div>
 
+          {/* CCTV Limits */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginBottom: '16px' }}>
+            <div>
+              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', fontSize: '13px', color: '#374151' }}>
+                Max Cameras<span style={{ color: '#6b7280' }}></span>
+              </label>
+              <input
+                type="number"
+                name="limits.maxCameras"
+                value={formData.limits.maxCameras}
+                onChange={handleChange}
+                min="-1"
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  border: `1px solid ${errors['limits.maxCameras'] ? '#ef4444' : '#d1d5db'}`,
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+              {errors['limits.maxCameras'] ? (
+                <p style={{ color: '#ef4444', fontSize: '12px', margin: '4px 0 0 0' }}>{errors['limits.maxCameras']}</p>
+              ) : (
+                <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0 0' }}>-1 = Unlimited (only if CCTV Monitoring is enabled)</p>
+              )}
+            </div>
+            <div>
+              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', fontSize: '13px', color: '#374151' }}>
+                Max Snapshot Days<span style={{ color: '#6b7280' }}></span>
+              </label>
+              <input
+                type="number"
+                name="limits.maxSnapshotDays"
+                value={formData.limits.maxSnapshotDays}
+                onChange={handleChange}
+                min="1"
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  border: `1px solid ${errors['limits.maxSnapshotDays'] ? '#ef4444' : '#d1d5db'}`,
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+              {errors['limits.maxSnapshotDays'] ? (
+                <p style={{ color: '#ef4444', fontSize: '12px', margin: '4px 0 0 0' }}>{errors['limits.maxSnapshotDays']}</p>
+              ) : (
+                <p style={{ fontSize: '11px', color: '#6b7280', margin: '4px 0 0 0' }}>Days to retain CCTV snapshots</p>
+              )}
+            </div>
+          </div>
+
           {/* Plan Type */}
           <div style={{ marginBottom: '16px' }}>
             <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500', fontSize: '13px', color: '#374151' }}>Plan Type</label>
@@ -597,8 +668,13 @@ function SubscriptionModal({ isOpen, onClose, plan, onSave }) {
                 { key: 'wifiMonitor', label: 'WiFi Monitor' },
                 { key: 'callAutomation', label: 'Call Automation' },
                 { key: 'smsLogs', label: 'SMS Logs' },
+                { key: 'cctvMonitoring', label: 'CCTV Monitoring' },
                 { key: 'emailNotifications', label: 'Email Notifications' },
+                { key: 'smsNotifications', label: 'SMS Notifications' },
+                { key: 'advancedReports', label: 'Advanced Reports' },
                 { key: 'excelExport', label: 'Excel Export' },
+                { key: 'apiAccess', label: 'API Access' },
+                { key: 'prioritySupport', label: 'Priority Support' },
 
 
               ].map((feature) => (
@@ -801,6 +877,12 @@ function CheckoutModal({ isOpen, onClose, plan, billingCycle, onSuccess }) {
                   <span style={{ fontSize: '14px' }}>API Access</span>
                 </li>
               )}
+              {plan.features?.cctvMonitoring && (
+                <li style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <FiCheck style={{ color: '#16a34a', width: '16px', height: '16px' }} />
+                  <span style={{ fontSize: '14px' }}>CCTV Monitoring ({plan.limits?.maxCameras === -1 ? 'Unlimited' : plan.limits?.maxCameras} cameras)</span>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -999,6 +1081,14 @@ function PlanCard({ plan, billingCycle, isFreeTrial, onSubscribe }) {
           }}>
             <FiCheck style={{ width: '15px', height: '15px', flexShrink: 0 }} />
             <span>Advanced Reports</span>
+          </div>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '8px',
+            fontSize: '14px', marginBottom: '6px',
+            color: plan.features?.cctvMonitoring ? '#16a34a' : '#d1d5db',
+          }}>
+            <FiCheck style={{ width: '15px', height: '15px', flexShrink: 0 }} />
+            <span>CCTV Monitoring</span>
           </div>
         </div>
 
@@ -1449,12 +1539,23 @@ export default function Subscriptions() {
                         {plan.limits?.maxSims === -1 ? 'Unlimited' : plan.limits?.maxSims}
                       </span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '8px' }}>
                       <span style={{ color: '#6b7280' }}>Max Users</span>
                       <span style={{ fontWeight: '600', color: '#111827' }}>
                         {plan.limits?.maxUsers === -1 ? 'Unlimited' : plan.limits?.maxUsers}
                       </span>
                     </div>
+                    {plan.features?.cctvMonitoring && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', marginBottom: '12px' }}>
+                        <span style={{ color: '#6b7280' }}>Max Cameras</span>
+                        <span style={{ fontWeight: '600', color: '#111827' }}>
+                          {plan.limits?.maxCameras === -1 ? 'Unlimited' : plan.limits?.maxCameras}
+                          <span style={{ fontWeight: '400', color: '#6b7280', fontSize: '12px', marginLeft: 4 }}>
+                            ({plan.limits?.maxSnapshotDays || 30} day retention)
+                          </span>
+                        </span>
+                      </div>
+                    )}
 
                     <div style={{ height: '1px', backgroundColor: '#f3f4f6', marginBottom: '12px' }} />
 
@@ -1474,6 +1575,24 @@ export default function Subscriptions() {
                       <FiCheck style={{ width: '15px', height: '15px', flexShrink: 0 }} />
                       <span>Advanced Reports</span>
                     </div>
+                    <div style={{
+                      display: 'flex', alignItems: 'center', gap: '8px',
+                      fontSize: '14px', marginBottom: '6px',
+                      color: plan.features?.cctvMonitoring ? '#16a34a' : '#d1d5db',
+                    }}>
+                      <FiCheck style={{ width: '15px', height: '15px', flexShrink: 0 }} />
+                      <span>CCTV Monitoring</span>
+                    </div>
+                    {plan.features?.cctvMonitoring && (
+                      <div style={{
+                        display: 'flex', alignItems: 'center', gap: '8px',
+                        fontSize: '14px', marginBottom: '6px',
+                        color: '#374151',
+                      }}>
+                        <FiCheck style={{ width: '15px', height: '15px', flexShrink: 0, color: '#2563eb' }} />
+                        <span>{plan.limits?.maxCameras === -1 ? 'Unlimited' : plan.limits?.maxCameras} Cameras, {plan.limits?.maxSnapshotDays} days retention</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* ── Action Buttons — always at bottom ────────────────────── */}

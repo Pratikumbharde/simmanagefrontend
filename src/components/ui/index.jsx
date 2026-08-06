@@ -12,8 +12,27 @@ const globalStyles = `
   ${animations?.slideUp || ''}
 
   /* PageContainer */
-  .page-container { padding: 24px; min-height: calc(100vh - 64px); background-color: #f9fafb; }
+  .page-container { padding: 24px; min-height: calc(100vh - 64px); background-color: #f9fafb; box-sizing: border-box; max-width: 100%; overflow-x: hidden; }
   @media (max-width: 640px) { .page-container { padding: 16px; } }
+
+  /* Mobile responsive resets for filter bars, selects, and form grids */
+  @media (max-width: 640px) {
+    .cctv-filter-bar { flex-direction: column !important; align-items: stretch !important; overflow: hidden; }
+    .cctv-filter-bar > * { width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+    .cctv-search-wrap { min-width: 0 !important; }
+    .cctv-select { width: 100% !important; min-width: 0 !important; max-width: 100% !important; font-size: 16px !important; box-sizing: border-box !important; }
+    .cctv-form-grid { grid-template-columns: 1fr !important; }
+    .cctv-agent-meta { grid-template-columns: 1fr !important; }
+    .cctv-snap-meta { grid-template-columns: 1fr !important; }
+    .cctv-snapshot-filter { flex-direction: column !important; align-items: stretch !important; overflow: hidden; }
+    .cctv-snapshot-filter > * { width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+    .cctv-snapshot-filter input[type="date"] { font-size: 16px !important; width: 100% !important; box-sizing: border-box !important; }
+    .cctv-snapshot-filter select { font-size: 16px !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+    .cctv-snapshot-info { grid-template-columns: 1fr !important; }
+    .cctv-download-grid { grid-template-columns: 1fr !important; }
+    .cctv-page-content { max-width: 100%; overflow-x: hidden; }
+    .cctv-page-content table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  }
 
   /* PageHeader */
   .page-header {

@@ -14,6 +14,11 @@ import {
   FiCreditCard,
   FiInfo,
   FiX,
+  FiCamera,
+  FiWifi,
+  FiWifiOff,
+  FiServer,
+  FiImage,
 } from 'react-icons/fi'
 import toast from 'react-hot-toast'
 import {
@@ -280,6 +285,10 @@ export default function Notifications() {
       system:              { bgClass: 'bg-slate-100', colorClass: 'text-slate-600',  icon: FiInfo,        label: 'System' },
       alert:               { bgClass: 'bg-red-50',    colorClass: 'text-red-600',    icon: FiAlertCircle, label: 'Alert' },
       info:                { bgClass: 'bg-blue-50',   colorClass: 'text-blue-600',   icon: FiInfo,        label: 'Info' },
+      camera_offline:      { bgClass: 'bg-red-50',    colorClass: 'text-red-600',    icon: FiWifiOff,     label: 'Camera Offline' },
+      camera_online:       { bgClass: 'bg-green-50',  colorClass: 'text-green-600',  icon: FiWifi,        label: 'Camera Online' },
+      snapshot_failed:     { bgClass: 'bg-amber-50',  colorClass: 'text-amber-600',  icon: FiImage,       label: 'Snapshot Failed' },
+      agent_offline:       { bgClass: 'bg-red-50',    colorClass: 'text-red-600',    icon: FiServer,      label: 'Agent Offline' },
     }
     return styles[type] || styles.info
   }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { useAuth, extractErrorMessage } from '../context/AuthContext'
-import { FiUser, FiLock, FiMail, FiEye, FiEyeOff, FiX, FiBriefcase, FiMapPin, FiPhone, FiGlobe, FiSave, FiRefreshCw, FiClock, FiPlus, FiEdit2, FiTrash2, FiSend } from 'react-icons/fi'
+import { useAuth, extractErrorMessage, showErrorToast } from '../context/AuthContext'
+import { FiUser, FiLock, FiMail, FiEye, FiEyeOff, FiX, FiBriefcase, FiMapPin, FiPhone, FiGlobe, FiSave, FiRefreshCw, FiClock, FiPlus, FiEdit2, FiTrash2, FiSend, FiCamera, FiBell } from 'react-icons/fi'
 import toast from 'react-hot-toast'
 import { formatDate } from '../utils/dateFormat'
 import { countryCodes } from '../data/countries'
@@ -1784,6 +1784,7 @@ export default function Settings() {
     { id: 'security', label: 'Security', icon: FiLock },
     ...(user?.role === 'admin' ? [{ id: 'company', label: 'Company Profile', icon: FiBriefcase }] : []),
     ...(user?.role === 'admin' ? [{ id: 'reportScheduling', label: 'Report Schedule', icon: FiClock }] : []),
+    ...(user?.role === 'admin' ? [{ id: 'cctv', label: 'CCTV Settings', icon: FiCamera }] : []),
   ]
 
   const renderTabContent = () => {
@@ -3118,6 +3119,209 @@ export default function Settings() {
             </CardBody>
           </Card>
         )
+
+      case 'cctv': {
+        const cctvDefaults = {
+          defaultCaptureInterval: 30,
+          defaultImageQuality: 80,
+          defaultResolution: 'original',
+          snapshotRetentionDays: 90,
+          notifyCameraOffline: true,
+          notifyCameraOnline: true,
+          notifySnapshotFailed: true,
+          notifyAgentOffline: true,
+        }
+        const cctvSettings = company?.settings?.cctv || cctvDefaults
+        const [cctvForm, setCctvForm] = useState(cctvSettings)
+        const [cctvSaving, setCctvSaving] = useState(false)
+        const [cctvChanged, setCctvChanged] = useState(false)
+
+        const handleCctvChange = (field, value) => {
+          setCctvForm(prev => ({ ...prev, [field]: value }))
+          setCctvChanged(true)
+        }
+
+        const handleCctvReset = () => {
+          setCctvForm(cctvDefaults)
+          setCctvChanged(true)
+        }
+
+        const handleCctvSave = async () => {
+          setCctvSaving(true)
+          try {
+            const res = await api.put('/companies/my/cctv-settings', cctvForm)
+            toast.success('CCTV settings saved')
+            setCctvChanged(false)
+            // Refresh company data to pick up new settings
+            const companyRes = await api.get('/companies/my')
+            setCompany(companyRes.data.data)
+          } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to save CCTV settings')
+          } finally {
+            setCctvSaving(false)
+          }
+        }
+
+        return (
+          <Card>
+            <CardBody>
+              <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <FiCamera style={{ width: '20px', height: '20px', color: '#2563eb' }} />
+                CCTV Monitoring Settings
+              </h3>
+              <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '24px' }}>
+                Configure default settings for your CCTV monitoring system. These values will be used as defaults when adding new cameras.
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+                  {/* Default Capture Interval */}
+                  <div style={{ padding: '16px', border: '1px solid #e5e7eb', borderRadius: '8px' }}>
+                    <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500', fontSize: '13px', color: '#374151' }}>
+                      Default Capture Interval (minutes)
+                    </label>
+                    <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '8px' }}>
+                      How often cameras should capture snapshots
+                    </p>
+                    <input
+                      type="number"
+                      min="1"
+                      max="1440"
+                      value={cctvForm.defaultCaptureInterval}
+                      onChange={(e) => handleCctvChange('defaultCaptureInterval', parseInt(e.target.value) || 30)}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '8px',
+                        fontSize: '14px',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+
+                  {/* Default Image Quality */}
+                  <div style={{ padding: '16px', border: '1px solid #e5e7eb', borderRadius: '8px' }}>
+                    <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500', fontSize: '13px', color: '#374151' }}>
+                      Default Image Quality (1-100)
+                    </label>
+                    <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '8px' }}>
+                      JPEG quality for captured snapshots
+                    </p>
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={cctvForm.defaultImageQuality}
+                      onChange={(e) => handleCctvChange('defaultImageQuality', parseInt(e.target.value) || 80)}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '8px',
+                        fontSize: '14px',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+
+                  {/* Default Resolution */}
+                  <div style={{ padding: '16px', border: '1px solid #e5e7eb', borderRadius: '8px' }}>
+                    <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500', fontSize: '13px', color: '#374151' }}>
+                      Default Resolution
+                    </label>
+                    <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '8px' }}>
+                      Default snapshot resolution
+                    </p>
+                    <select
+                      value={cctvForm.defaultResolution}
+                      onChange={(e) => handleCctvChange('defaultResolution', e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '8px',
+                        fontSize: '14px',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                        backgroundColor: '#fff',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <option value="original">Original</option>
+                      <option value="1920x1080">1920x1080 (Full HD)</option>
+                      <option value="1280x720">1280x720 (HD)</option>
+                      <option value="640x480">640x480 (VGA)</option>
+                    </select>
+                  </div>
+
+                  {/* Snapshot Retention */}
+                  <div style={{ padding: '16px', border: '1px solid #e5e7eb', borderRadius: '8px' }}>
+                    <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500', fontSize: '13px', color: '#374151' }}>
+                      Snapshot Retention (days)
+                    </label>
+                    <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '8px' }}>
+                      Automatically delete snapshots older than this
+                    </p>
+                    <input
+                      type="number"
+                      min="7"
+                      max="365"
+                      value={cctvForm.snapshotRetentionDays}
+                      onChange={(e) => handleCctvChange('snapshotRetentionDays', parseInt(e.target.value) || 90)}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '8px',
+                        fontSize: '14px',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Notification Preferences */}
+                <div style={{ marginTop: '8px' }}>
+                  <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#111827', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <FiBell style={{ width: '16px', height: '16px', color: '#2563eb' }} />
+                    Camera Event Notifications
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {[
+                      { key: 'notifyCameraOffline', label: 'Camera goes offline', description: 'Get notified when a camera disconnects' },
+                      { key: 'notifyCameraOnline', label: 'Camera comes back online', description: 'Get notified when a camera reconnects' },
+                      { key: 'notifySnapshotFailed', label: 'Snapshot upload failure', description: 'Get notified when a snapshot fails to upload' },
+                      { key: 'notifyAgentOffline', label: 'Agent goes offline', description: 'Get notified when a camera agent disconnects' },
+                    ].map((pref) => (
+                      <label key={pref.key} style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '12px 16px', border: '1px solid #e5e7eb', borderRadius: '8px', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={cctvForm[pref.key]}
+                          onChange={(e) => handleCctvChange(pref.key, e.target.checked)}
+                          style={{ width: '18px', height: '18px', marginTop: '2px', accentColor: '#2563eb', cursor: 'pointer' }}
+                        />
+                        <div>
+                          <div style={{ fontWeight: '500', fontSize: '14px', color: '#111827' }}>{pref.label}</div>
+                          <div style={{ fontSize: '12px', color: '#6b7280' }}>{pref.description}</div>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>
+                  <Button variant="secondary" onClick={handleCctvReset}>Reset to Defaults</Button>
+                  <Button onClick={handleCctvSave} loading={cctvSaving} disabled={!cctvChanged}>Save CCTV Settings</Button>
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+        )
+      }
 
       default:
         return null

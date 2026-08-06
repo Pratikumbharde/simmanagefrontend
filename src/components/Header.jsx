@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import toast from 'react-hot-toast'
 import {
   FiBell,
   FiUser,
@@ -14,12 +15,15 @@ import {
   FiClock,
   FiInfo,
   FiDownload,
+  FiSmartphone,
+  FiMonitor,
 } from 'react-icons/fi'
 
 export default function Header({ sidebarOpen, onToggleSidebar }) {
   const { user, logout, api } = useAuth()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [notificationOpen, setNotificationOpen] = useState(false)
+  const [downloadOpen, setDownloadOpen] = useState(false)
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -30,6 +34,7 @@ const APP_URL = import.meta.env.VITE_APP_URL
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setDropdownOpen(false)
         setNotificationOpen(false)
+        setDownloadOpen(false)
       }
     }
 
@@ -91,6 +96,22 @@ const APP_URL = import.meta.env.VITE_APP_URL
     } catch (error) {
       console.error('Failed to mark all as read')
     }
+  }
+
+  const downloadCctvAgent = async () => {
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+      const res = await fetch(`${apiUrl}/cctv/agent/download`)
+      const data = await res.json()
+      if (data?.data?.downloadUrl) {
+        window.open(data.data.downloadUrl, '_blank')
+      } else {
+        toast.error('CCTV Agent installer is not available yet')
+      }
+    } catch (error) {
+      toast.error('Failed to fetch CCTV Agent download info')
+    }
+    setDownloadOpen(false)
   }
 
   const getRoleBadge = (role) => {
@@ -159,27 +180,106 @@ const APP_URL = import.meta.env.VITE_APP_URL
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }} ref={dropdownRef}>
         {/* Download App - For admin and super_admin */}
         {(user?.role === 'admin' || user?.role === 'super_admin') && (
-          <a
-            // href="https://node.simtrackr.b100x.in/public/apk/simtrack.apk"
-            href={APP_URL}
-            className="download-app-btn"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 12px',
-              borderRadius: '8px',
-              backgroundColor: '#2563eb',
-              color: '#ffffff',
-              textDecoration: 'none',
-              fontSize: '14px',
-              fontWeight: '500',
-              transition: 'background-color 0.2s'
-            }}
-          >
-            <FiDownload style={{ width: '16px', height: '16px' }} />
-            <span className="hidden sm:inline">Download App</span>
-          </a>
+          <div style={{ position: 'relative' }}>
+            <button
+              className="download-app-btn"
+              onClick={() => { setDownloadOpen(!downloadOpen); setDropdownOpen(false); setNotificationOpen(false) }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: '#2563eb',
+                color: '#ffffff',
+                fontSize: '14px',
+                fontWeight: '500',
+                cursor: 'pointer',
+                transition: 'background-color 0.2s'
+              }}
+            >
+              <FiDownload style={{ width: '16px', height: '16px' }} />
+              <span className="hidden sm:inline">Download</span>
+              <FiChevronDown style={{ width: '14px', height: '14px' }} />
+            </button>
+
+            {downloadOpen && (
+              <div style={{
+                position: 'absolute',
+                right: 0,
+                marginTop: '8px',
+                width: '220px',
+                backgroundColor: '#ffffff',
+                borderRadius: '12px',
+                boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)',
+                border: '1px solid #e2e8f0',
+                zIndex: 50,
+                overflow: 'hidden',
+              }}>
+                <a
+                  href={APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setDownloadOpen(false)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '14px 16px',
+                    color: '#1e293b',
+                    textDecoration: 'none',
+                    transition: 'background-color 0.15s',
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f8fafc'}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                  <div style={{
+                    width: 36, height: 36, borderRadius: 8,
+                    background: '#eff6ff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    flexShrink: 0,
+                  }}>
+                    <FiSmartphone style={{ width: 18, height: 18, color: '#2563eb' }} />
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: 14, color: '#111827' }}>Mobile App</div>
+                    <div style={{ fontSize: 12, color: '#6b7280', marginTop: 1 }}>Android APK installer</div>
+                  </div>
+                </a>
+                <div style={{ height: 1, background: '#f1f5f9', margin: '0 16px' }} />
+                <button
+                  onClick={downloadCctvAgent}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '14px 16px',
+                    width: '100%',
+                    border: 'none',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.15s',
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f8fafc'}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                  <div style={{
+                    width: 36, height: 36, borderRadius: 8,
+                    background: '#f5f3ff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    flexShrink: 0,
+                  }}>
+                    <FiMonitor style={{ width: 18, height: 18, color: '#7c3aed' }} />
+                  </div>
+                  <div style={{ textAlign: 'left' }}>
+                    <div style={{ fontWeight: 600, fontSize: 14, color: '#111827' }}>CCTV Agent</div>
+                    <div style={{ fontSize: 12, color: '#6b7280', marginTop: 1 }}>Desktop camera connector</div>
+                  </div>
+                </button>
+              </div>
+            )}
+          </div>
         )}
 
         {/* Notifications */}
@@ -193,7 +293,7 @@ const APP_URL = import.meta.env.VITE_APP_URL
               cursor: 'pointer',
               position: 'relative'
             }}
-            onClick={() => { setNotificationOpen(!notificationOpen); setDropdownOpen(false) }}
+            onClick={() => { setNotificationOpen(!notificationOpen); setDropdownOpen(false); setDownloadOpen(false) }}
           >
             <FiBell style={{ width: '20px', height: '20px', color: '#475569' }} />
             {unreadCount > 0 && (
@@ -396,7 +496,7 @@ const APP_URL = import.meta.env.VITE_APP_URL
               backgroundColor: 'transparent',
               cursor: 'pointer'
             }}
-            onClick={() => { setDropdownOpen(!dropdownOpen); setNotificationOpen(false) }}
+            onClick={() => { setDropdownOpen(!dropdownOpen); setNotificationOpen(false); setDownloadOpen(false) }}
           >
             <div style={{
               width: '32px',

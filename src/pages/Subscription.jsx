@@ -531,6 +531,13 @@ export default function Subscription() {
             <FeatureItem label="Max Users" value={usage.maxUsers === -1 ? 'Unlimited' : usage.maxUsers} />
             <FeatureItem label="Call Log Sync" value={plan.features?.callLogSync} />
             <FeatureItem label="Advanced Reports" value={plan.features?.advancedReports} />
+            <FeatureItem label="CCTV Monitoring" value={plan.features?.cctvMonitoring} />
+            {plan.features?.cctvMonitoring && (
+              <FeatureItem label="Max Cameras" value={plan.limits?.maxCameras === -1 ? 'Unlimited' : (plan.limits?.maxCameras || 5)} />
+            )}
+            {plan.features?.cctvMonitoring && (
+              <FeatureItem label="Snapshot Retention" value={`${plan.limits?.maxSnapshotDays || 30} days`} />
+            )}
             <FeatureItem label="Email Notifications" value={plan.features?.emailNotifications} />
             <FeatureItem label="SMS Notifications" value={plan.features?.smsNotifications} />
             <FeatureItem label="Excel Export" value={plan.features?.excelExport} />
@@ -798,6 +805,12 @@ export default function Subscription() {
                             <FiCheck style={{ width: '14px', height: '14px', color: '#16a34a', flexShrink: 0 }} />
                             <span>{planOption.limits?.maxUsers === -1 ? 'Unlimited' : planOption.limits?.maxUsers} User{planOption.limits?.maxUsers !== 1 ? 's' : ''}</span>
                           </div>
+                          {planOption.features?.cctvMonitoring && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
+                              <FiCheck style={{ width: '14px', height: '14px', color: '#16a34a', flexShrink: 0 }} />
+                              <span>CCTV ({planOption.limits?.maxCameras === -1 ? 'Unlimited' : planOption.limits?.maxCameras} cameras)</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     )

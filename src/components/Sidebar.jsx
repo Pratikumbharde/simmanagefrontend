@@ -25,6 +25,11 @@ import {
   FiFile,
   FiPhoneOutgoing, // [CALL AUTOMATION]
   FiMail,
+  FiCamera,
+  FiMonitor,
+  FiActivity,
+  FiServer,
+  FiImage,
 } from 'react-icons/fi'
 
 import { FaWhatsapp, FaTelegramPlane, FaBuilding } from 'react-icons/fa'
@@ -65,6 +70,8 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
           { name: 'Audit Logs', href: '/app/audit-logs', icon: FiClipboard },
           { name: 'Notifications', href: '/app/notifications', icon: FiBell },
           { name: 'Settings', href: '/app/settings', icon: FiSettings },
+          // CCTV Monitoring
+          { name: 'CCTV', href: '/app/cctv', icon: FiMonitor },
         ]
 
       case 'admin': {
@@ -80,7 +87,8 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
           { name: 'WiFi Monitor', href: '/app/wifi-monitor', icon: FiWifi, feature: 'wifiMonitor' },
           // { name: 'WiFi Devices', href: '/app/wifi-devices', icon: FiSmartphone },
           { name: 'Call Automation', href: '/app/call-automation', icon: FiPhoneOutgoing, feature: 'callAutomation' },
-        
+          // CCTV Monitoring section
+          { name: 'CCTV', href: '/app/cctv', icon: FiMonitor, feature: 'cctvMonitoring' },
           { name: 'Reports', href: '/app/reports', icon: FiFileText },
           { name: 'Subscription', href: '/app/subscription', icon: FiPackage },
           { name: 'Audit Logs', href: '/app/audit-logs', icon: FiClipboard },

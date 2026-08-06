@@ -26,6 +26,16 @@ import SmsLogs from './pages/SmsLogs'
 import WifiMonitor from './pages/WifiMonitor'
 import WifiDevices from './pages/WifiDevices'
 import CallAutomation from './pages/CallAutomation' // [CALL AUTOMATION]
+import Cameras from './pages/cctv/Cameras'
+import CameraDetail from './pages/cctv/CameraDetail'
+import SnapshotViewer from './pages/cctv/SnapshotViewer'
+import Snapshots from './pages/cctv/Snapshots'
+import CctvPage from './pages/cctv/CctvPage'
+import CctvAgents from './pages/cctv/Agents'
+import CctvOffices from './pages/cctv/Offices'
+import HealthDashboard from './pages/cctv/HealthDashboard'
+import DownloadAgent from './pages/cctv/DownloadAgent'
+import { SocketProvider } from './context/SocketContext'
 import Leads from './pages/Leads'
 import LandingContent from './pages/LandingContent'
 import PaymentHistory from './pages/PaymentHistory'
@@ -87,6 +97,7 @@ function App() {
     <>
       <FaviconUpdater />
     <AuthProvider>
+      <SocketProvider>
       <Router>
         <Toaster
           position="top-right"
@@ -222,11 +233,22 @@ function App() {
             <Route path="wifi-monitor" element={<WifiMonitor />} />
             <Route path="wifi-devices" element={<WifiDevices />} />
             <Route path="call-automation" element={<CallAutomation />} />
+            {/* CCTV Monitoring Routes */}
+            <Route path="cctv" element={<CctvPage />} />
+            <Route path="cameras" element={<Cameras />} />
+            <Route path="cameras/:id" element={<CameraDetail />} />
+            <Route path="cameras/:id/snapshots" element={<SnapshotViewer />} />
+            <Route path="snapshots" element={<Snapshots />} />
+            <Route path="cctv/agents" element={<CctvAgents />} />
+            <Route path="cctv/offices" element={<CctvOffices />} />
+            <Route path="cctv/download" element={<DownloadAgent />} />
+            <Route path="cctv/health" element={<HealthDashboard />} />
             <Route path="settings" element={<Settings />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>
+      </SocketProvider>
     </AuthProvider>
     </>
   )

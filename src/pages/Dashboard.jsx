@@ -11,8 +11,14 @@ import {
   FiPhoneIncoming,
   FiPhoneOutgoing,
   FiPhoneMissed,
+  FiCamera,
+  FiWifi,
+  FiWifiOff,
+  FiImage,
+  FiServer,
 } from 'react-icons/fi'
 import toast from 'react-hot-toast'
+import { cctvDashboardApi } from '../api/cctv.api'
 import {
   PageContainer,
   PageHeader,
@@ -32,11 +38,6 @@ const COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#8b5cf6', '#06b6d4'
 export default function Dashboard() {
   const { user, api } = useAuth()
 
-  // Render SuperAdminDashboard for super_admin users
-  if (user?.role === 'super_admin') {
-    return <SuperAdminDashboard />
-  }
-
   // Company Admin/User Dashboard
   const [loading, setLoading] = useState(true)
   const [overview, setOverview] = useState(null)
@@ -44,6 +45,12 @@ export default function Dashboard() {
   const [rechargeStats, setRechargeStats] = useState(null)
   const [callStats, setCallStats] = useState(null)
   const [callPeriod, setCallPeriod] = useState('month')
+  const [cctvStats, setCctvStats] = useState(null)
+
+  // Render SuperAdminDashboard for super_admin users (after hooks)
+  if (user?.role === 'super_admin') {
+    return <SuperAdminDashboard />
+  }
 
   useEffect(() => {
     fetchDashboardData()
@@ -63,6 +70,16 @@ export default function Dashboard() {
       setSimStats(simRes.data.data)
       setRechargeStats(rechargeRes.data.data)
       setCallStats(callRes.data.data)
+
+      // Fetch CCTV stats if feature is enabled
+      if (overviewRes.data.data?.features?.cctvMonitoring || overviewRes.data.data?.subscription?.features?.cctvMonitoring) {
+        try {
+          const cctvRes = await cctvDashboardApi.getStats()
+          setCctvStats(cctvRes.data?.data)
+        } catch (e) {
+          // CCTV stats are optional - don't show error
+        }
+      }
     } catch (error) {
       console.error('Error fetching dashboard data:', error)
       toast.error('Failed to load dashboard data')
@@ -380,6 +397,52 @@ export default function Dashboard() {
           </CardBody>
         </Card>
       </Grid>
+
+      {/* CCTV Monitoring Widgets */}
+      {cctvStats && (
+        <Card style={{ marginBottom: '24px' }}>
+          <CardBody>
+            <h3 style={{ fontSize: '16px', fontWeight: '600', color: '#111827', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FiCamera style={{ color: '#2563eb' }} />
+              CCTV Monitoring
+            </h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
+              <div style={{ padding: '16px', background: '#eff6ff', borderRadius: '8px', textAlign: 'center' }}>
+                <FiCamera style={{ width: '24px', height: '24px', color: '#2563eb', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{cctvStats.cameras?.total || 0}</p>
+                <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>Total Cameras</p>
+              </div>
+              <div style={{ padding: '16px', background: '#dcfce7', borderRadius: '8px', textAlign: 'center' }}>
+                <FiWifi style={{ width: '24px', height: '24px', color: '#16a34a', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{cctvStats.cameras?.online || 0}</p>
+                <p style={{ fontSize: '12px', color: '#16a34a', margin: 0 }}>Online</p>
+              </div>
+              <div style={{ padding: '16px', background: '#fef2f2', borderRadius: '8px', textAlign: 'center' }}>
+                <FiWifiOff style={{ width: '24px', height: '24px', color: '#dc2626', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{cctvStats.cameras?.offline || 0}</p>
+                <p style={{ fontSize: '12px', color: '#dc2626', margin: 0 }}>Offline</p>
+              </div>
+              <div style={{ padding: '16px', background: '#f5f3ff', borderRadius: '8px', textAlign: 'center' }}>
+                <FiServer style={{ width: '24px', height: '24px', color: '#7c3aed', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{cctvStats.agents?.online || 0}</p>
+                <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>Active Agents</p>
+              </div>
+              <div style={{ padding: '16px', background: '#fffbeb', borderRadius: '8px', textAlign: 'center' }}>
+                <FiImage style={{ width: '24px', height: '24px', color: '#d97706', marginBottom: '4px' }} />
+                <p style={{ fontSize: '24px', fontWeight: '600', color: '#111827', margin: 0 }}>{(cctvStats.snapshots?.today || 0).toLocaleString()}</p>
+                <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>Snapshots Today</p>
+              </div>
+              {cctvStats.alerts?.active > 0 && (
+                <div style={{ padding: '16px', background: '#fef2f2', borderRadius: '8px', textAlign: 'center' }}>
+                  <FiAlertCircle style={{ width: '24px', height: '24px', color: '#dc2626', marginBottom: '4px' }} />
+                  <p style={{ fontSize: '24px', fontWeight: '600', color: '#dc2626', margin: 0 }}>{cctvStats.alerts.active}</p>
+                  <p style={{ fontSize: '12px', color: '#dc2626', margin: 0 }}>Active Alerts</p>
+                </div>
+              )}
+            </div>
+          </CardBody>
+        </Card>
+      )}
 
       {/* Recent SIMs */}
       {simStats?.recent && simStats.recent.length > 0 && (

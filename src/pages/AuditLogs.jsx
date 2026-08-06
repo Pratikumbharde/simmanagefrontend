@@ -42,7 +42,7 @@ const AuditLogs = () => {
   const allModules = [
     'AUTH', 'SIM', 'RECHARGE', 'USER', 'REPORT', 'COMPANY',
     'SUBSCRIPTION', 'PAYMENT', 'CALL_LOG', 'NOTIFICATION', 'SETTINGS', 'WHATSAPP', 'TELEGRAM',
-    'WIFI', 'CALL_AUTOMATION', 'SMS',
+    'WIFI', 'CALL_AUTOMATION', 'SMS', 'CCTV',
   ]
   const modules = user?.role === 'super_admin'
     ? allModules
@@ -67,6 +67,7 @@ const AuditLogs = () => {
     WIFI: ['WIFI_NETWORK_CREATE', 'WIFI_NETWORK_UPDATE', 'WIFI_NETWORK_DELETE', 'WIFI_DEVICE_ASSIGN', 'WIFI_DEVICE_UNASSIGN', 'WIFI_DEVICE_UPDATE', 'WIFI_DEVICE_DELETE', 'WIFI_ALERT_RESOLVE'],
     CALL_AUTOMATION: ['CALL_AUTOMATION_CONFIG_SAVE', 'CALL_AUTOMATION_TOGGLE'],
     SMS: ['SMS_SYNC', 'SMS_EXPORT'],
+    CCTV: ['CCTV_CAMERA_CREATE', 'CCTV_CAMERA_UPDATE', 'CCTV_CAMERA_DELETE', 'CCTV_OFFICE_CREATE', 'CCTV_OFFICE_UPDATE', 'CCTV_OFFICE_DELETE', 'CCTV_AGENT_ACTIVATE', 'CCTV_AGENT_REVOKE', 'CCTV_ALERT_ACKNOWLEDGE', 'CCTV_ALERT_RESOLVE', 'CCTV_SNAPSHOT_DELETE'],
  
   }
 
@@ -224,6 +225,7 @@ const AuditLogs = () => {
       WIFI: 'bg-violet-100 text-violet-700',
       CALL_AUTOMATION: 'bg-rose-100 text-rose-700',
       SMS: 'bg-lime-100 text-lime-700',
+      CCTV: 'bg-orange-100 text-orange-700',
       DEVICE: 'bg-fuchsia-100 text-fuchsia-700',
       LANDING_CONTENT: 'bg-orange-100 text-orange-700',
     }
